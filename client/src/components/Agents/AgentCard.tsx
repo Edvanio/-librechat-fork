@@ -47,10 +47,9 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent, onSelect, className = '' }
       <OGDialogTrigger asChild>
         <div
           className={cn(
-            'group relative flex h-32 gap-5 overflow-hidden rounded-xl',
-            'cursor-pointer select-none px-6 py-4',
-            'bg-surface-tertiary transition-colors duration-150 hover:bg-surface-hover',
-            'md:h-36 lg:h-40',
+            'group relative flex flex-col gap-3 overflow-hidden rounded-xl',
+            'cursor-pointer select-none p-5',
+            'bg-surface-primary border border-border-light transition-all duration-150 hover:shadow-md hover:border-border-medium',
             '[&_*]:cursor-pointer',
             className,
           )}
@@ -76,16 +75,16 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent, onSelect, className = '' }
           )}
 
           {/* Avatar */}
-          <div className="flex-shrink-0 self-center">
+          <div className="flex-shrink-0">
             <div className="overflow-hidden rounded-full shadow-[0_0_15px_rgba(0,0,0,0.3)] dark:shadow-[0_0_15px_rgba(0,0,0,0.5)]">
               {renderAgentAvatar(agent, { size: 'sm', showBorder: false })}
             </div>
           </div>
 
           {/* Content */}
-          <div className="flex min-w-0 flex-1 flex-col justify-center overflow-hidden">
+          <div className="flex min-w-0 flex-col overflow-hidden">
             {/* Agent name */}
-            <Label className="line-clamp-2 text-base font-semibold text-text-primary md:text-lg">
+            <Label className="line-clamp-2 text-sm font-semibold text-text-primary">
               {agent.name}
             </Label>
 
@@ -93,7 +92,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent, onSelect, className = '' }
             {agent.description && (
               <p
                 id={`agent-${agent.id}-description`}
-                className="mt-0.5 line-clamp-2 text-sm leading-snug text-text-secondary md:line-clamp-5"
+                className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-text-secondary"
                 aria-label={localize('com_agents_description_card', {
                   description: agent.description,
                 })}
