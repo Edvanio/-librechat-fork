@@ -81,6 +81,15 @@ const SettingsButton = ({
 };
 
 /**
+ * Regex to hide technical/legacy model variants from the UI.
+ * Filters out: -codex, -instruct, -search-*, -chat-latest, dated suffixes,
+ * legacy GPT-3 family, and legacy text/embedding models.
+ * Only clean aliases (gpt-5.x, gpt-4o, o3, o4-mini, etc.) are shown.
+ */
+const DATED_MODEL_RE =
+  /(-codex$|-instruct[\w-]*$|-search[\w-]*$|-chat-latest$|-\d{4}-\d{2}-\d{2}$|-\d{4}$|^gpt-3\.|^text-|^davinci|^curie|^babbage|^ada)/;
+
+/**
  * Lazily-rendered content for an endpoint submenu. By extracting this into a
  * separate component, the expensive model-list rendering (and per-item hooks
  * such as MutationObservers in EndpointModelItem) only runs when the submenu
@@ -121,12 +130,15 @@ function EndpointMenuContent({
   const filteredModels = searchValue
     ? filterModels(
         endpoint,
-        (endpoint.models || []).map((model) => model.name),
+        (endpoint.models || []).filter((m) => !DATED_MODEL_RE.test(m.name)).map((model) => model.name),
         searchValue,
         agentsMap,
         assistantsMap,
       )
     : null;
+
+  // Remove dated model variants (e.g., gpt-5.4-pro-2026-03-05) when not searching
+  const displayModels = endpoint.models?.filter((m) => !DATED_MODEL_RE.test(m.name));
 
   return (
     <>
@@ -134,9 +146,9 @@ function EndpointMenuContent({
         <ModelSpecItem key={spec.name} spec={spec} isSelected={selectedSpec === spec.name} />
       ))}
       {filteredModels
-        ? renderEndpointModels(endpoint, endpoint.models || [], filteredModels, endpointIndex)
-        : endpoint.models &&
-          renderEndpointModels(endpoint, endpoint.models, undefined, endpointIndex)}
+        ? renderEndpointModels(endpoint, displayModels || [], filteredModels, endpointIndex)
+        : displayModels &&
+          renderEndpointModels(endpoint, displayModels, undefined, endpointIndex)}
     </>
   );
 }

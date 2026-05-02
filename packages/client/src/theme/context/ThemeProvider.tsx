@@ -71,7 +71,7 @@ const getInitialTheme = (): string => {
   } catch {
     // localStorage not available
   }
-  return 'system';
+  return 'dark';
 };
 
 /**

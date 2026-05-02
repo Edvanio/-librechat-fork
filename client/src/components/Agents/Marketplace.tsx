@@ -7,7 +7,7 @@ import type t from 'librechat-data-provider';
 import { useDocumentTitle, useHasAccess, useLocalize, TranslationKeys } from '~/hooks';
 import { useGetEndpointsQuery, useGetAgentCategoriesQuery } from '~/data-provider';
 import AgentPanelSwitch from '~/components/SidePanel/Agents/AgentPanelSwitch';
-import { AgentsProvider } from '~/Providers/AgentsContext';
+import AgentsProvider from '~/Providers/AgentsContext';
 import MarketplaceAdminSettings from './MarketplaceAdminSettings';
 import OpenSidebar from '~/components/Chat/Menus/OpenSidebar';
 import { SidePanelGroup } from '~/components/SidePanel';
@@ -63,21 +63,7 @@ const AgentMarketplace: React.FC<AgentMarketplaceProps> = ({ className = '' }) =
     refetchOnMount: false,
   });
 
-  // Handle initial category when on /agents without a category
-  useEffect(() => {
-    if (
-      !category &&
-      window.location.pathname === '/agents' &&
-      categoriesQuery.data &&
-      displayCategory === 'all'
-    ) {
-      const hasPromoted = categoriesQuery.data.some((cat) => cat.value === 'promoted');
-      if (hasPromoted) {
-        // If promoted exists, update display to show it
-        setDisplayCategory('promoted');
-      }
-    }
-  }, [category, categoriesQuery.data, displayCategory]);
+  // Default: always show 'all' when no category in URL
 
   /**
    * Handle agent card selection - updates URL for deep linking
@@ -243,7 +229,7 @@ const AgentMarketplace: React.FC<AgentMarketplaceProps> = ({ className = '' }) =
                 className="w-full max-w-xl overflow-hidden rounded-2xl border border-border-light bg-surface-primary p-0 shadow-xl"
                 aria-label={localize('com_ui_create')}
               >
-                <div className="flex h-[80vh] flex-col overflow-hidden">
+                <div className="flex h-[80vh] flex-col overflow-y-auto">
                   <AgentsProvider>
                     <AgentPanelSwitch />
                   </AgentsProvider>
