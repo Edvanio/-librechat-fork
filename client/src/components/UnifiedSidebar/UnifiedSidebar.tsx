@@ -1,5 +1,6 @@
 import { useCallback, useContext, useState, useEffect, useRef, memo, startTransition, lazy, Suspense } from 'react';
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -18,7 +19,7 @@ const AccountSettings = lazy(() => import('~/components/Nav/AccountSettings'));
 
 
 const COLLAPSED_WIDTH = 52;
-const EXPANDED_MIN = 300;
+const EXPANDED_MIN = 360;
 const TRANSITION_MS = 300;
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 
@@ -96,14 +97,19 @@ const NavTextItem = memo(function NavTextItem({
   setActive: (id: string) => void;
 }) {
   const localize = useLocalize();
+  const navigate = useNavigate();
 
   const handleClick = useCallback(() => {
+    if (link.href) {
+      navigate(link.href);
+      return;
+    }
     if (isActive) {
       setActive(DEFAULT_PANEL);
     } else {
       setActive(link.id);
     }
-  }, [link.id, isActive, setActive]);
+  }, [link.href, link.id, isActive, setActive, navigate]);
 
   return (
     <button
@@ -190,13 +196,19 @@ const SidebarContent = memo(function SidebarContent({
       {/* Header: logo + controls */}
       <div className="flex flex-shrink-0 items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2 overflow-hidden">
-          <img
-            src="/assets/logo.svg"
-            alt="AltoQi Axis"
-            className="h-6 w-6 flex-shrink-0"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-          />
-          <span className="truncate text-sm font-semibold text-text-primary">AltoQi Axis</span>
+          <a
+            href="/c/new"
+            aria-label="AltoQi Axis — Página inicial"
+            className="flex items-center gap-2 overflow-hidden hover:opacity-80 transition-opacity"
+          >
+            <img
+              src="/assets/logo.svg"
+              alt="AltoQi Axis"
+              className="h-6 w-6 flex-shrink-0"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+            />
+            <span className="truncate text-sm font-semibold text-text-primary">AltoQi Axis</span>
+          </a>
         </div>
         <div className="flex items-center gap-0.5">
           <ThemeToggle />

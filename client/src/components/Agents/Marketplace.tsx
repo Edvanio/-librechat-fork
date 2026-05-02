@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useMediaQuery } from '@librechat/client';
+import { Plus } from 'lucide-react';
+import { useMediaQuery, OGDialog, OGDialogContent, Button } from '@librechat/client';
 import { PermissionTypes, Permissions } from 'librechat-data-provider';
 import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import type t from 'librechat-data-provider';
 import { useDocumentTitle, useHasAccess, useLocalize, TranslationKeys } from '~/hooks';
 import { useGetEndpointsQuery, useGetAgentCategoriesQuery } from '~/data-provider';
+import AgentPanelSwitch from '~/components/SidePanel/Agents/AgentPanelSwitch';
+import { AgentsProvider } from '~/Providers/AgentsContext';
 import MarketplaceAdminSettings from './MarketplaceAdminSettings';
 import OpenSidebar from '~/components/Chat/Menus/OpenSidebar';
 import { SidePanelGroup } from '~/components/SidePanel';
@@ -174,9 +177,15 @@ const AgentMarketplace: React.FC<AgentMarketplaceProps> = ({ className = '' }) =
     }
   };
 
+  const [isNewAgentOpen, setIsNewAgentOpen] = useState(false);
+
   const hasAccessToMarketplace = useHasAccess({
     permissionType: PermissionTypes.MARKETPLACE,
     permission: Permissions.USE,
+  });
+  const hasAccessToCreateAgents = useHasAccess({
+    permissionType: PermissionTypes.AGENTS,
+    permission: Permissions.CREATE,
   });
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>;
@@ -205,16 +214,42 @@ const AgentMarketplace: React.FC<AgentMarketplaceProps> = ({ className = '' }) =
             {/* Hero Section - scrolls away */}
             {!isSmallScreen && (
               <div className="container mx-auto max-w-4xl">
-                <div className={cn('mb-8 text-center', 'mt-12')}>
-                  <h1 className="mb-3 text-3xl font-bold tracking-tight text-text-primary md:text-5xl">
-                    {localize('com_agents_marketplace')}
-                  </h1>
-                  <p className="mx-auto mb-6 max-w-2xl text-lg text-text-secondary">
-                    {localize('com_agents_marketplace_subtitle')}
-                  </p>
+                <div className={cn('mb-8', 'mt-12')}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h1 className="mb-3 text-3xl font-bold tracking-tight text-text-primary">
+                        {localize('com_agents_marketplace')}
+                      </h1>
+                      <p className="max-w-2xl text-lg text-text-secondary">
+                        {localize('com_agents_marketplace_subtitle')}
+                      </p>
+                    </div>
+                    {hasAccessToCreateAgents && (
+                      <Button
+                        onClick={() => setIsNewAgentOpen(true)}
+                        className="flex-shrink-0 h-11 gap-2 rounded-xl bg-[#009B77] px-4 text-white hover:bg-[#007a5e]"
+                      >
+                        <Plus className="h-4 w-4" />
+                        {localize('com_ui_create')}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
+            {/* Dialog: Novo Agente */}
+            <OGDialog open={isNewAgentOpen} onOpenChange={setIsNewAgentOpen}>
+              <OGDialogContent
+                className="w-full max-w-xl overflow-hidden rounded-2xl border border-border-light bg-surface-primary p-0 shadow-xl"
+                aria-label={localize('com_ui_create')}
+              >
+                <div className="flex h-[80vh] flex-col overflow-hidden">
+                  <AgentsProvider>
+                    <AgentPanelSwitch />
+                  </AgentsProvider>
+                </div>
+              </OGDialogContent>
+            </OGDialog>
             {/* Sticky wrapper for search bar and categories */}
             <div className="sticky top-0 z-10 mt-4 bg-presentation pb-4 md:mt-0">
               <div className="container mx-auto max-w-4xl px-4">

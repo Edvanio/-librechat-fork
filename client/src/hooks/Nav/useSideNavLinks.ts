@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {
   Permissions,
+  SystemRoles,
   EModelEndpoint,
   PermissionTypes,
   isParamEndpoint,
@@ -26,6 +27,7 @@ import Parameters from '~/components/SidePanel/Parameters/Panel';
 import { MemoryPanel } from '~/components/SidePanel/Memories';
 import FilesPanel from '~/components/SidePanel/Files/Panel';
 import { useHasAccess, useMCPServerManager } from '~/hooks';
+import { useAuthContext } from '~/hooks/AuthContext';
 import { PromptsAccordion } from '~/components/Prompts';
 
 export default function useSideNavLinks({
@@ -78,22 +80,20 @@ export default function useSideNavLinks({
     permission: Permissions.CREATE,
   });
   const { availableMCPServers } = useMCPServerManager();
+  const { user } = useAuthContext();
+  const isAdmin = user?.role === SystemRoles.ADMIN;
 
   const Links = useMemo(() => {
     const links: NavLink[] = [];
 
-    if (
-      endpointsConfig?.[EModelEndpoint.agents] &&
-      hasAccessToAgents &&
-      hasAccessToCreateAgents &&
-      endpointsConfig[EModelEndpoint.agents].disableBuilder !== true
-    ) {
+    // "Agentes" — link direto para a página /agents (visível se tem acesso ao endpoint de agentes)
+    if (endpointsConfig?.[EModelEndpoint.agents] && hasAccessToAgents) {
       links.push({
-        title: 'com_sidepanel_agent_builder',
+        title: 'com_ui_agents',
         label: '',
         icon: Bot,
-        id: EModelEndpoint.agents,
-        Component: AgentPanelSwitch,
+        id: 'agents-page',
+        href: '/agents',
       });
     }
 
@@ -136,7 +136,7 @@ export default function useSideNavLinks({
       });
     }
 
-    if (hasAccessToBookmarks) {
+    if (hasAccessToBookmarks && isAdmin) {
       links.push({
         title: 'com_sidepanel_conversation_tags',
         label: '',
@@ -198,13 +198,13 @@ export default function useSideNavLinks({
     endpointsConfig,
     keyProvided,
     hasAccessToAgents,
-    hasAccessToCreateAgents,
     hasAccessToPrompts,
     hasAccessToMemories,
     hasAccessToReadMemories,
     interfaceConfig.parameters,
     endpointType,
     hasAccessToBookmarks,
+    isAdmin,
     availableMCPServers,
     hasAccessToUseMCPSettings,
     hasAccessToCreateMCP,
